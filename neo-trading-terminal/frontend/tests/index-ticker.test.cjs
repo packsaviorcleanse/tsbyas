@@ -1,0 +1,25 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+
+test('IndexTickerStrip source defines index mapping and polling interval', () => {
+  const filePath = path.join(__dirname, '../src/components/IndexTickerStrip.tsx')
+  assert.ok(fs.existsSync(filePath), 'IndexTickerStrip.tsx must exist')
+  const content = fs.readFileSync(filePath, 'utf8')
+  assert.match(content, /NIFTY 50|SENSEX/i, 'IndexTickerStrip must target key Indian indices')
+  assert.match(content, /setInterval/i, 'IndexTickerStrip must set polling interval')
+  assert.match(content, /market\/quotes/i, 'IndexTickerStrip must poll market quotes')
+})
+
+test('IndexTickerStrip uses the shared terminal theme and stays scrollable', () => {
+  const filePath = path.join(__dirname, '../src/components/IndexTickerStrip.tsx')
+  assert.ok(fs.existsSync(filePath), 'IndexTickerStrip.tsx must exist')
+  const content = fs.readFileSync(filePath, 'utf8')
+  const css = fs.readFileSync(path.join(__dirname, '../src/styles/workspace.css'), 'utf8')
+  assert.match(content, /className="index-readout"/)
+  assert.match(css, /\.index-readout\s*\{[^}]*var\(--line\)/)
+  assert.match(content, /live-tick/i, 'Must include live-tick class for tick pulse')
+  assert.match(content, /overflow-x-auto/i, 'Must support horizontal scroll for responsiveness')
+  assert.match(content, /\/instrument\/\?instrument=/i, 'Must route to instrument page on click')
+})
